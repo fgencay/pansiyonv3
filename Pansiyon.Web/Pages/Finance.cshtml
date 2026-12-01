@@ -1,0 +1,19 @@
+@page
+@model FinanceModel
+@{ ViewData["Title"] = "Gelir ve giderler"; }
+<div class="page-heading"><div><div class="eyebrow">MALİ GÖRÜNÜM</div><h1>Rakamları net görün.</h1><p class="muted">Konaklama tutarlarını ve günlük harcamalarınızı takip edin.</p></div></div>
+<section class="panel"><form method="get" class="filter-bar"><div><label asp-for="Start">Başlangıç</label><input asp-for="Start" type="date" required /></div><div><label asp-for="End">Bitiş</label><input asp-for="End" type="date" required /></div><button class="button secondary">Raporu göster</button></form></section>
+<div class="stats three"><article class="stat"><span>Konaklama tutarı</span><strong>@Model.Revenue.ToString("C")</strong><p>Çıkış tarihi seçilen aralıkta olan kayıtlar</p></article><article class="stat"><span>Toplam gider</span><strong>@Model.ExpenseTotal.ToString("C")</strong><p>Gider tarihine göre</p></article><article class="stat accent"><span>Fark</span><strong>@((Model.Revenue - Model.ExpenseTotal).ToString("C"))</strong><p>Tahsilat ve kasa bakiyesi değildir</p></article></div>
+<div class="dashboard-grid">
+<section class="panel"><h2>Gider kayıtları</h2>
+@if (Model.Expenses.Count == 0) { <div class="empty">Bu tarih aralığında gider bulunmuyor.</div> }
+else { <div class="table-scroll"><table><thead><tr><th>Tarih</th><th>Kategori / açıklama</th><th>Tutar</th><th></th></tr></thead><tbody>@foreach (var e in Model.Expenses) { <tr><td>@e.Date.ToString("dd.MM.yyyy")</td><td>@Labels.Category(e.Category)<small>@e.Description</small></td><td>@e.Amount.ToString("C")</td><td><form method="post" asp-page-handler="Delete" data-confirm="Bu gider kaydı silinsin mi?"><input type="hidden" name="id" value="@e.Id" /><input asp-for="Start" type="hidden" /><input asp-for="End" type="hidden" /><button class="link danger">Sil</button></form></td></tr> }</tbody></table></div> }
+</section>
+<section class="panel"><h2>Yeni gider</h2><p class="muted">Gıda, fatura ve personel giderlerini tutar olarak kaydedin.</p><form method="post"><div asp-validation-summary="All" class="validation" role="alert"></div>
+<label asp-for="Input.Category">Kategori</label><select asp-for="Input.Category">@foreach (var category in Enum.GetValues<ExpenseCategory>()) { <option value="@category">@Labels.Category(category)</option> }</select>
+<label asp-for="Input.Amount">Tutar (₺)</label><input asp-for="Input.Amount" type="text" inputmode="decimal" placeholder="1500,50" required />
+<label asp-for="Input.Date">Gider tarihi</label><input asp-for="Input.Date" type="date" required />
+<label asp-for="Input.Description">Açıklama</label><input asp-for="Input.Description" maxlength="300" required />
+<button class="button wide">Gideri kaydet</button></form></section>
+</div>
+<section class="panel"><h2>Rapora dahil konaklamalar</h2><p class="muted">İptal edilen kayıtlar hariçtir. Bu tutarlar tahsilat durumunu göstermez.</p>@if (Model.Stays.Count == 0) { <div class="empty">Seçilen dönemde çıkış tarihli konaklama yok.</div> } else { <div class="table-scroll"><table><thead><tr><th>Misafir</th><th>Oda</th><th>Çıkış tarihi</th><th>Tutar</th></tr></thead><tbody>@foreach (var stay in Model.Stays) { <tr><td>@stay.Guest.FullName</td><td>@stay.Room.Number</td><td>@stay.CheckOut.ToString("dd.MM.yyyy")</td><td>@stay.Total.ToString("C")</td></tr> }</tbody></table></div> }</section>

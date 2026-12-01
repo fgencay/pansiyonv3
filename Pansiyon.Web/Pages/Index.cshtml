@@ -1,0 +1,24 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Genel bakış"; }
+<div class="page-heading"><div><div class="eyebrow">BUGÜN PANSİYONDA</div><h1>Her şey kontrolünüz altında.</h1><p class="muted">Misafirleriniz, odalarınız ve günün özeti.</p></div><a class="button" asp-page="/Bookings/Edit">Yeni konaklama</a></div>
+<div class="stats">
+    <article class="stat"><span>Dolu oda</span><strong>@Model.Occupied <small>/ @Model.RoomCount</small></strong><p>@(Model.RoomCount - Model.Occupied) oda bugün müsait</p></article>
+    <article class="stat"><span>Bugünkü girişler</span><strong>@Model.Arrivals</strong><p>Beklenen aktif konaklamalar</p></article>
+    <article class="stat"><span>Bugünkü çıkışlar</span><strong>@Model.Departures</strong><p>Çıkış işlemi bekleyen kayıtlar</p></article>
+    <article class="stat accent"><span>Bu ay konaklama tutarı</span><strong>@Model.MonthRevenue.ToString("N2") <small>₺</small></strong><p>Çıkış tarihine göre · tahsilat değildir</p></article>
+</div>
+<div class="dashboard-grid">
+<section class="panel"><div class="section-heading"><h2>Odaların durumu</h2><a asp-page="/Rooms">Tüm odalar</a></div><div class="room-grid compact">
+@foreach (var room in Model.Rooms)
+{
+    var stay = Model.Current.FirstOrDefault(s => s.RoomId == room.Id);
+    <a asp-page="/Rooms" class="room-tile @(stay is null ? "available" : "occupied")"><span>ODA</span><strong>@room.Number</strong><span>@(stay is null ? "Müsait" : "Dolu")</span></a>
+}
+</div><p class="muted legend">Bugünün tarihine göre doluluk gösterilir.</p></section>
+<section class="panel month-panel"><div class="eyebrow">@BusinessDate.Today.ToString("MMMM yyyy").ToUpper()</div><h2>Aylık görünüm</h2><div class="money-line"><span>Konaklama tutarı</span><strong>@Model.MonthRevenue.ToString("C")</strong></div><div class="money-line"><span>Kayıtlı giderler</span><strong>@Model.MonthExpenses.ToString("C")</strong></div><div class="money-line total"><span>Fark</span><strong>@((Model.MonthRevenue - Model.MonthExpenses).ToString("C"))</strong></div><a class="button secondary" asp-page="/Finance">Gelir ve giderleri incele</a></section>
+</div>
+<section class="panel"><div class="section-heading"><h2>Şu an konaklayan misafirler</h2><a asp-page="/Bookings/Index">Tüm kayıtlar</a></div>
+@if (Model.Current.Count == 0) { <div class="empty">Bugün için konaklayan misafir bulunmuyor.<a asp-page="/Bookings/Edit">İlk konaklamayı ekleyin</a></div> }
+else { <div class="table-scroll"><table><thead><tr><th>Misafir</th><th>Oda</th><th>Çıkış tarihi</th><th>Konaklama tutarı</th><th></th></tr></thead><tbody>@foreach (var stay in Model.Current) { <tr><td><strong>@stay.Guest.FullName</strong></td><td><span class="badge">@stay.Room.Number</span></td><td>@stay.CheckOut.ToString("dd MMM yyyy")</td><td>@stay.Total.ToString("C")</td><td><a asp-page="/Bookings/Edit" asp-route-id="@stay.Id">Düzenle</a></td></tr> }</tbody></table></div> }
+</section>

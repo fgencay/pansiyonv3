@@ -1,0 +1,14 @@
+@page
+@model SetupModel
+@{ ViewData["Title"] = "İlk kurulum"; }
+<section class="auth-card">
+    <div class="eyebrow">GENÇAY PANSİYON</div><h1>Yönetiminize hoş geldiniz.</h1>
+    <p class="muted">İlk kullanım için yönetici hesabınızı oluşturun. Bu ekran kurulumdan sonra kapanır.</p>
+    <form method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <label asp-for="Username">Kullanıcı adı</label><input asp-for="Username" autocomplete="username" minlength="3" maxlength="50" required />
+        <label asp-for="Password">Parola <span class="muted">(en az 12 karakter)</span></label><input asp-for="Password" autocomplete="new-password" minlength="12" maxlength="128" required />
+        <label asp-for="ConfirmPassword">Parola tekrarı</label><input asp-for="ConfirmPassword" autocomplete="new-password" required />
+        <button class="button wide">Yönetici hesabını oluştur</button>
+    </form>
+</section>

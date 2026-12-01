@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Gençay Pansiyon</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar">
+        <a class="brand" asp-page="/Index"><span class="brand-icon">G</span><span>GENÇAY<small>PANSİYON YÖNETİMİ</small></span></a>
+        <div class="nav-label">ÇALIŞMA ALANI</div>
+        <nav aria-label="Ana menü">
+            <a asp-page="/Index" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")">Genel bakış</a>
+            <a asp-page="/Bookings/Index" class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Bookings") == true ? "active" : "")">Müşteriler ve konaklamalar</a>
+            <a asp-page="/Rooms" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Rooms" ? "active" : "")">Odalar</a>
+            <a asp-page="/Finance" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Finance" ? "active" : "")">Gelir ve giderler</a>
+            <a asp-page="/Messages" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Messages" ? "active" : "")">Müşteri mesajları</a>
+        </nav>
+        <div class="sidebar-footer"><span>@User.Identity.Name</span><form method="post" asp-page="/Logout"><button class="logout">Oturumu kapat</button></form></div>
+    </aside>
+}
+<div class="workspace @(User.Identity?.IsAuthenticated == true ? "signed-in" : "")">
+    <header class="topbar"><span>Gençay Pansiyon <span class="muted">/ Yönetim paneli</span></span><time>@BusinessDate.Today.ToString("dd MMMM yyyy, dddd")</time></header>
+    <main id="main">
+        @if (TempData["Notice"] is string notice) { <div class="notice" role="status">@notice</div> }
+        @RenderBody()
+    </main>
+    <footer class="page-footer">Gençay Pansiyon · Günlük operasyonlar, tek yerde.</footer>
+</div>
+</body>
+</html>

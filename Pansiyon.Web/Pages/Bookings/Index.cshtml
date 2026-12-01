@@ -1,0 +1,22 @@
+@page
+@model Pansiyon.Web.Pages.Bookings.IndexModel
+@{ ViewData["Title"] = "Müşteriler ve konaklamalar"; }
+<div class="page-heading"><div><div class="eyebrow">MİSAFİR YÖNETİMİ</div><h1>Müşteriler ve konaklamalar</h1><p class="muted">Kayıtları bulun, düzenleyin ve çıkış işlemlerini tamamlayın.</p></div><a class="button" asp-page="Edit">Yeni konaklama</a></div>
+<section class="panel">
+<form method="get" class="filter-bar"><div class="grow"><label asp-for="Search">Misafir adı, telefon veya oda</label><input asp-for="Search" placeholder="Kayıtlarda ara" maxlength="100" /></div><div><label asp-for="Filter">Durum</label><select asp-for="Filter"><option value="active">Aktif</option><option value="closed">Çıkış yapıldı</option><option value="cancelled">İptal edildi</option><option value="all">Tümü</option></select></div><button class="button secondary">Filtrele</button></form>
+@if (Model.Stays.Count == 0) { <div class="empty">Bu filtreyle eşleşen konaklama bulunamadı.</div> }
+else {
+<div class="table-scroll"><table><thead><tr><th>Misafir</th><th>Oda</th><th>Giriş / çıkış</th><th>Gece</th><th>Tutar</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
+@foreach (var stay in Model.Stays)
+{
+    <tr><td><strong>@stay.Guest.FullName</strong><small>@stay.Guest.Phone</small></td><td><span class="badge">@stay.Room.Number</span></td><td>@stay.CheckIn.ToString("dd.MM.yyyy")<small>@stay.CheckOut.ToString("dd.MM.yyyy")</small></td><td>@stay.Nights</td><td>@stay.Total.ToString("C")</td><td><span class="badge @(stay.Status == StayStatus.Active ? "teal" : "")">@(stay.Status == StayStatus.Active ? "Aktif" : stay.Status == StayStatus.Cancelled ? "İptal" : "Çıkış yapıldı")</span></td><td>
+    @if (stay.Status == StayStatus.Active) {
+        <div class="actions"><a asp-page="Edit" asp-route-id="@stay.Id">Düzenle</a>
+        <form method="post" asp-page-handler="Close" data-confirm="Çıkış işlemi tamamlansın mı? Erken çıkışta tutar kullanılan gece sayısına göre güncellenir."><input type="hidden" name="id" value="@stay.Id" /><input type="hidden" name="version" value="@stay.Version" /><input type="hidden" name="cancel" value="false" /><button class="link">Çıkış</button></form>
+        <form method="post" asp-page-handler="Close" data-confirm="Konaklama iptal edilsin mi? Kayıt geçmişte korunur ve gelir toplamından çıkarılır."><input type="hidden" name="id" value="@stay.Id" /><input type="hidden" name="version" value="@stay.Version" /><input type="hidden" name="cancel" value="true" /><button class="link danger">İptal</button></form></div>
+    }
+    </td></tr>
+}
+</tbody></table></div><p class="muted">En yeni 200 kayıt gösterilir. Daha dar bir arama ile diğer kayıtlara ulaşabilirsiniz.</p>
+}
+</section>

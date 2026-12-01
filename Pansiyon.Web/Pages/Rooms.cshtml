@@ -1,0 +1,17 @@
+@page
+@model RoomsModel
+@{ ViewData["Title"] = "Odalar"; }
+<div class="page-heading"><div><div class="eyebrow">ODA YÖNETİMİ</div><h1>Misafirlerinize yer açın.</h1><p class="muted">Seçtiğiniz tarih aralığında odaların müsaitliğini inceleyin.</p></div></div>
+<section class="panel"><form method="get" class="filter-bar"><div><label asp-for="Start">Giriş tarihi</label><input asp-for="Start" type="date" required /></div><div><label asp-for="End">Çıkış tarihi</label><input asp-for="End" type="date" required /></div><button class="button secondary">Müsaitliği göster</button></form><div asp-validation-summary="All" class="validation" role="alert"></div></section>
+@if (ViewData.ModelState.IsValid) {
+<div class="room-grid">
+@foreach (var room in Model.Rooms)
+{
+    var conflicts = Model.Conflicts.Where(s => s.RoomId == room.Id).ToList();
+    <article class="room-card @(conflicts.Count == 0 ? "available" : "occupied")"><div class="section-heading"><span class="eyebrow">ODA</span><span class="badge @(conflicts.Count == 0 ? "teal" : "coral")">@(conflicts.Count == 0 ? "Müsait" : "Dolu / rezerve")</span></div><h2>@room.Number</h2><p class="muted">@room.Capacity kişilik · @room.NightlyRate.ToString("C") / gece</p>
+    @if (conflicts.Count == 0) { <p>Seçilen tarihlerde konaklama yok.</p><a class="button secondary" asp-page="/Bookings/Edit" asp-route-roomId="@room.Id" asp-route-start="@Model.Start.ToString("yyyy-MM-dd")" asp-route-end="@Model.End.ToString("yyyy-MM-dd")">Konaklama ekle</a> }
+    else { @foreach (var stay in conflicts) { <p><strong>@stay.Guest.FullName</strong><small>@stay.CheckIn.ToString("dd.MM.yyyy") – @stay.CheckOut.ToString("dd.MM.yyyy")</small></p> } }
+    </article>
+}
+</div>
+}

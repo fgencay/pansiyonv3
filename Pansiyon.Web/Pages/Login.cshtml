@@ -1,0 +1,13 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Giriş"; }
+<section class="auth-card">
+    <div class="eyebrow">GENÇAY PANSİYON</div><h1>Güzel bir güne başlayın.</h1>
+    <p class="muted">Odalarınızı ve misafirlerinizi yönetmek için giriş yapın.</p>
+    <form method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <label asp-for="Username">Kullanıcı adı</label><input asp-for="Username" autocomplete="username" required />
+        <label asp-for="Password">Parola</label><input asp-for="Password" autocomplete="current-password" required />
+        <button class="button wide">Giriş yap</button>
+    </form>
+</section>

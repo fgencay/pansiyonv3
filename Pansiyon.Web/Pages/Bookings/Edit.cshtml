@@ -1,0 +1,23 @@
+@page "{id:int?}"
+@model Pansiyon.Web.Pages.Bookings.EditModel
+@{ ViewData["Title"] = Model.Input.Id == 0 ? "Yeni konaklama" : "Konaklamayı düzenle"; }
+<div class="page-heading"><div><div class="eyebrow">MİSAFİR YÖNETİMİ</div><h1>@ViewData["Title"]</h1><p class="muted">Oda müsaitliği kayıt sırasında tekrar kontrol edilir.</p></div><a asp-page="Index">Kayıtlara dön</a></div>
+<form method="post" class="booking-form">
+<div asp-validation-summary="All" class="validation" role="alert"></div>
+<input asp-for="Input.Id" type="hidden" /><input asp-for="Input.Version" type="hidden" />
+<section class="panel"><h2>Misafir bilgileri</h2><div class="form-grid">
+<div><label asp-for="Input.FirstName">Ad</label><input asp-for="Input.FirstName" autocomplete="given-name" required maxlength="80" /></div>
+<div><label asp-for="Input.LastName">Soyad</label><input asp-for="Input.LastName" autocomplete="family-name" required maxlength="80" /></div>
+<div><label asp-for="Input.IdentityNumber">TC kimlik numarası</label><input asp-for="Input.IdentityNumber" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required autocomplete="off" /></div>
+<div><label asp-for="Input.Gender">Cinsiyet</label><select asp-for="Input.Gender"><option value="">Belirtmek istemiyor</option><option>Kadın</option><option>Erkek</option></select></div>
+<div><label asp-for="Input.Phone">Telefon</label><input asp-for="Input.Phone" type="tel" autocomplete="tel" required maxlength="20" /></div>
+<div><label asp-for="Input.Email">E-posta <span class="muted">(isteğe bağlı)</span></label><input asp-for="Input.Email" type="email" autocomplete="email" maxlength="150" /></div>
+</div></section>
+<section class="panel"><h2>Konaklama bilgileri</h2><div class="form-grid">
+<div><label asp-for="Input.RoomId">Oda</label><select asp-for="Input.RoomId" required><option value="">Oda seçin</option>@foreach (var room in Model.Rooms) { <option value="@room.Id">@room.Number · @room.Capacity kişilik</option> }</select></div>
+<div><label asp-for="Input.NightlyRate">Gecelik ücret (₺)</label><input asp-for="Input.NightlyRate" type="text" inputmode="decimal" data-rate required /><small class="muted">Ondalık tutarlar için virgül kullanın: 1500,50</small></div>
+<div><label asp-for="Input.CheckIn">Giriş tarihi</label><input asp-for="Input.CheckIn" type="date" data-checkin required /></div>
+<div><label asp-for="Input.CheckOut">Çıkış tarihi</label><input asp-for="Input.CheckOut" type="date" data-checkout required /></div>
+</div><div class="estimate"><span>Konaklama tutarı</span><output data-estimate aria-live="polite">Tarih ve ücreti girin</output></div><p class="muted">Çıkış günü gece hesabına dahil edilmez. Kesin tutar sunucuda hesaplanır.</p></section>
+<div class="form-footer"><a class="button secondary" asp-page="Index">Vazgeç</a><button class="button">Konaklamayı kaydet</button></div>
+</form>
